@@ -1,952 +1,968 @@
-  // This is your Prisma schema file,
-  // learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-  // Get a free hosted Postgres database in seconds: `npx create-db`
-
-  generator client {
-    provider = "prisma-client"
-    output   = "../src/generated/prisma"
-  }
-
-  datasource db {
-    provider = "postgresql"
-  }
-
-  //enum
-  enum EnquiryStatus {
-    NEW
-    IN_PROGRESS
-    RESPONDED
-    CLOSED
-  }
-
-  enum ProjectRequestStatus {
-    DRAFT
-    SUBMITTED
-    UNDER_REVIEW
-    QUOTE_PENDING
-    QUOTED
-    ACCEPTED
-    REJECTED
-    CONVERTED
-  }
-
-  enum FeatureCategory {
-    DEFAULT
-    WEBSITE
-    INDUSTRY
-    ECOMMERCE
-    BLOG
-    PORTFOLIO
-    REAL_ESTATE
-    SOFTWARE
-    CUSTOM
-  }
-
-  enum ProjectTimeline {
-    ONE_TO_SEVEN_DAYS
-    ONE_TO_THREE_WEEKS
-    THREE_TO_SIX_WEEKS
-    MORE_THAN_SIX_WEEKS
-    FLEXIBLE
-  }
-
-  enum QuotationStatus {
-    DRAFT
-    SENT
-    VIEWED
-    ACCEPTED
-    REJECTED
-    EXPIRED
-  }
-
-  enum PaymentPlanType {
-    FULL
-    TWO_INSTALLMENTS
-    THREE_INSTALLMENTS
-  }
-
-  enum InstallmentStatus {
-    PENDING
-    PARTIALLY_PAID
-    PAID
-    OVERDUE
-  }
-
-  enum PaymentStatus {
-    PENDING
-    SUCCESS
-    FAILED
-    REFUNDED
-  }
-
-  enum PaymentMethod {
-    BANK_TRANSFER
-    PAYSTACK
-    FLUTTERWAVE
-    STRIPE
-    CASH
-  }
-
-  enum ProjectStatus {
-    PLANNING
-    DESIGN
-    DEVELOPMENT
-    TESTING
-    REVIEW
-    DEPLOYMENT
-    COMPLETED
-    ON_HOLD
-    CANCELLED
-  }
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+//enum
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESPONDED
+  CLOSED
+}
+
+enum ProjectRequestStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  QUOTE_PENDING
+  QUOTED
+  ACCEPTED
+  REJECTED
+  CONVERTED
+}
+
+enum FeatureCategory {
+  DEFAULT
+  WEBSITE
+  INDUSTRY
+  ECOMMERCE
+  BLOG
+  PORTFOLIO
+  REAL_ESTATE
+  SOFTWARE
+  CUSTOM
+}
+
+enum ProjectTimeline {
+  ONE_TO_SEVEN_DAYS
+  ONE_TO_THREE_WEEKS
+  THREE_TO_SIX_WEEKS
+  MORE_THAN_SIX_WEEKS
+  FLEXIBLE
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  VIEWED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum PaymentPlanType {
+  FULL
+  TWO_INSTALLMENTS
+  THREE_INSTALLMENTS
+}
+
+enum InstallmentStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  PAYSTACK
+  FLUTTERWAVE
+  STRIPE
+  CASH
+}
+
+enum ProjectStatus {
+  PLANNING
+  DESIGN
+  DEVELOPMENT
+  TESTING
+  REVIEW
+  DEPLOYMENT
+  COMPLETED
+  ON_HOLD
+  CANCELLED
+}
 
-  enum ProjectPriority {
-    LOW
-    MEDIUM
-    HIGH
-    URGENT
-  }
+enum ProjectPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
 
-  enum MilestoneStatus {
-    PENDING
-    IN_PROGRESS
-    COMPLETED
-    BLOCKED
-  }
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  BLOCKED
+}
 
-  enum TaskStatus {
-    TODO
-    IN_PROGRESS
-    IN_REVIEW
-    COMPLETED
-    BLOCKED
-  }
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  COMPLETED
+  BLOCKED
+}
 
-  enum TaskPriority {
-    LOW
-    MEDIUM
-    HIGH
-    URGENT
-  }
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
 
-  enum ActivityType {
-    PROJECT_CREATED
+enum ActivityType {
+  PROJECT_CREATED
 
-    QUOTATION_APPROVED
+  QUOTATION_APPROVED
 
-    PAYMENT_RECEIVED
+  PAYMENT_RECEIVED
 
-    PROJECT_STARTED
+  PROJECT_STARTED
 
-    MILESTONE_STARTED
+  MILESTONE_STARTED
 
-    MILESTONE_COMPLETED
+  MILESTONE_COMPLETED
 
-    TASK_CREATED
+  TASK_CREATED
 
-    TASK_ASSIGNED
+  TASK_ASSIGNED
 
-    TASK_STARTED
+  TASK_STARTED
 
-    TASK_COMPLETED
+  TASK_COMPLETED
 
-    FILE_UPLOADED
+  FILE_UPLOADED
 
-    CLIENT_MESSAGE
+  CLIENT_MESSAGE
 
-    ADMIN_MESSAGE
+  ADMIN_MESSAGE
 
-    PROJECT_COMPLETED
-  }
+  PROJECT_COMPLETED
+}
 
-  enum DeliverableType {
-    SOURCE_CODE
+enum DeliverableType {
+  SOURCE_CODE
 
-    DESIGN
+  DESIGN
 
-    DOCUMENTATION
+  DOCUMENTATION
 
-    WEBSITE_URL
+  WEBSITE_URL
 
-    MOBILE_BUILD
+  MOBILE_BUILD
 
-    DATABASE
+  DATABASE
 
-    CREDENTIALS
+  CREDENTIALS
 
-    OTHER
-  }
+  OTHER
+}
 
-  enum NotificationType {
-    PROJECT
+enum NotificationType {
+  PROJECT
 
-    PAYMENT
+  PAYMENT
 
-    QUOTATION
+  QUOTATION
 
-    TASK
+  TASK
 
-    MILESTONE
+  MILESTONE
 
-    DELIVERABLE
+  DELIVERABLE
 
-    SYSTEM
-  }
+  SYSTEM
+}
 
-  enum PricingType {
-    WEBSITE_TYPE
-    INDUSTRY
-    FEATURE
-  }
+enum PricingType {
+  WEBSITE_TYPE
+  INDUSTRY
+  FEATURE
+}
 
-  enum Currency {
-    NGN
-    USD
-    EUR
-    GBP
-    CAD
-    AUD
-  }
-  enum LogoOption {
-    HAVE_LOGO
-    NEED_LOGO
-    NO_LOGO
-  }
+enum Currency {
+  NGN
+  USD
+  EUR
+  GBP
+  CAD
+  AUD
+}
 
+enum LogoOption {
+  HAVE_LOGO
+  NEED_LOGO
+  NO_LOGO
+}
 
-  //client
-  model Client {
-    id      String  @id @default(cuid())
-    name    String
-    email String @unique
-    phone   String?
-    company String?
-    country String?
+enum PreferredContactMethod {
+  EMAIL
+  PHONE
+  WHATSAPP
+  FACEBOOK_MESSENGER
+  TELEGRAM
+}
 
-    enquiries       Enquiry[]
-    projectRequests ProjectRequest[]
-    notifications   Notification[]
+//client
+model Client {
+  id      String  @id @default(cuid())
+  name    String
+  email   String  @unique
+  phone   String?
+  company String?
+  country String?
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-  }
+  preferredContactMethod PreferredContactMethod?
 
-  //Enquiry
+  enquiries       Enquiry[]
+  projectRequests ProjectRequest[]
+  notifications   Notification[]
 
-  model Enquiry {
-    id       String        @id @default(cuid())
-    clientId String
-    subject  String
-    message  String
-    status   EnquiryStatus @default(NEW)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
-    client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+//Enquiry
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+model Enquiry {
+  id       String        @id @default(cuid())
+  clientId String
+  subject  String
+  message  String
+  status   EnquiryStatus @default(NEW)
 
-    @@index([clientId])
-    @@index([status])
-  }
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
 
-  //website type
-  model WebsiteType {
-    id          String  @id @default(cuid())
-    name        String
-    slug        String  @unique
-    description String?
-    isActive    Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    projectRequests ProjectRequest[]
-    features        WebsiteTypeFeature[]
+  @@index([clientId])
+  @@index([status])
+}
 
-    createdAt             DateTime               @default(now())
-    updatedAt             DateTime               @updatedAt
-    pricingConfigurations PricingConfiguration[]
-  }
+//website type
+model WebsiteType {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String?
+  isActive    Boolean @default(true)
 
-  //industry type
-  model Industry {
-    id          String  @id @default(cuid())
-    name        String
-    slug        String  @unique
-    description String?
-    isActive    Boolean @default(true)
+  projectRequests ProjectRequest[]
+  features        WebsiteTypeFeature[]
 
-    projectRequests ProjectRequest[]
-    features        IndustryFeature[]
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  pricingConfigurations PricingConfiguration[]
+}
 
-    createdAt             DateTime               @default(now())
-    updatedAt             DateTime               @updatedAt
-    pricingConfigurations PricingConfiguration[]
-  }
+//industry type
+model Industry {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String?
+  isActive    Boolean @default(true)
 
-  model IndustryFeature {
-    id         String  @id @default(cuid())
-    industryId String
-    featureId  String
-    isDefault  Boolean @default(false)
+  projectRequests ProjectRequest[]
+  features        IndustryFeature[]
 
-    industry Industry @relation(fields: [industryId], references: [id], onDelete: Cascade)
-    feature  Feature  @relation(fields: [featureId], references: [id], onDelete: Cascade)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  pricingConfigurations PricingConfiguration[]
+}
 
-    @@unique([industryId, featureId])
-    @@index([featureId])
-  }
+model IndustryFeature {
+  id         String  @id @default(cuid())
+  industryId String
+  featureId  String
+  isDefault  Boolean @default(false)
 
-  //website features
-  model Feature {
-    id          String          @id @default(cuid())
-    name        String
-    slug        String          @unique
-    description String?
-    category    FeatureCategory
-    price       Decimal?
-    isDefault   Boolean         @default(false)
-    isActive    Boolean         @default(true)
+  industry Industry @relation(fields: [industryId], references: [id], onDelete: Cascade)
+  feature  Feature  @relation(fields: [featureId], references: [id], onDelete: Cascade)
 
-    websiteTypes       WebsiteTypeFeature[]
-    projectRequestUses ProjectRequestFeature[]
-    industryFeatures   IndustryFeature[]
+  @@unique([industryId, featureId])
+  @@index([featureId])
+}
 
-    createdAt             DateTime               @default(now())
-    updatedAt             DateTime               @updatedAt
-    pricingConfigurations PricingConfiguration[]
-  }
+//website features
+model Feature {
+  id          String          @id @default(cuid())
+  name        String
+  slug        String          @unique
+  description String?
+  category    FeatureCategory
+  price       Decimal?
+  isDefault   Boolean         @default(false)
+  isActive    Boolean         @default(true)
 
-  //websiteTypeFeature, connects website type to unique features
-  model WebsiteTypeFeature {
-    id            String  @id @default(cuid())
-    websiteTypeId String
-    featureId     String
-    isDefault     Boolean @default(false)
+  websiteTypes       WebsiteTypeFeature[]
+  projectRequestUses ProjectRequestFeature[]
+  industryFeatures   IndustryFeature[]
 
-    websiteType WebsiteType @relation(fields: [websiteTypeId], references: [id], onDelete: Cascade)
-    feature     Feature     @relation(fields: [featureId], references: [id], onDelete: Cascade)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  pricingConfigurations PricingConfiguration[]
+}
 
-    @@unique([websiteTypeId, featureId])
-    @@index([featureId])
-  }
+//websiteTypeFeature, connects website type to unique features
+model WebsiteTypeFeature {
+  id            String  @id @default(cuid())
+  websiteTypeId String
+  featureId     String
+  isDefault     Boolean @default(false)
 
-  //projectRequests
-  model ProjectRequest {
-    id            String     @id @default(cuid())
-    clientId      String
-    websiteTypeId String
-    industryId    String?
-    otherWebsiteType String?
-    otherIndustry    String?
-    quotation     Quotation?
+  websiteType WebsiteType @relation(fields: [websiteTypeId], references: [id], onDelete: Cascade)
+  feature     Feature     @relation(fields: [featureId], references: [id], onDelete: Cascade)
 
-    projectName String
+  @@unique([websiteTypeId, featureId])
+  @@index([featureId])
+}
 
-    businessName String
+//projectRequests
+model ProjectRequest {
+  id               String     @id @default(cuid())
+  clientId         String
+  websiteTypeId    String
+  industryId       String?
+  otherWebsiteType String?
+  otherIndustry    String?
+  quotation        Quotation?
 
-    businessDescription String?
+  projectName String
 
-    businessServices String[]
+  businessName String
 
-    projectGoals String[]
+  businessDescription String?
 
-    otherProjectGoal String?
+  businessServices String[]
 
-    businessRegistrationNumber String?
+  projectGoals String[]
 
-    businessAddress             String?
+  otherProjectGoal String?
 
-    countryOfOperation         String?
-  
-    description String? //dont forget to migrate the new additionalRequirements
+  businessRegistrationNumber String?
 
-    timeline ProjectTimeline?
+  businessAddress String?
 
-    primaryColor   String?
-    secondaryColor String?
-    accentColor    String?
-    designStyle        String?
-    designPreference       String?
-    referenceWebsiteUrl    String?
-    logoOption             LogoOption?
-    hasContent Boolean?
-    additionalRequirements String?
+  countryOfOperation String?
 
-    status ProjectRequestStatus @default(DRAFT)
+  description String? //dont forget to migrate the new additionalRequirements
 
-    client      Client      @relation(fields: [clientId], references: [id], onDelete: Cascade)
-    websiteType WebsiteType @relation(fields: [websiteTypeId], references: [id])
-    industry    Industry?   @relation(fields: [industryId], references: [id], onDelete: SetNull)
+  timeline ProjectTimeline?
 
-    selectedFeatures ProjectRequestFeature[]
-    customFeatures   CustomFeature[]
-    files            ProjectRequestFile[]
+  primaryColor           String?
+  secondaryColor         String?
+  accentColor            String?
+  designStyle            String?
+  designPreference       String?
+  referenceWebsiteUrl    String?
+  logoOption             LogoOption?
+  hasContent             Boolean?
+  additionalRequirements String?
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-    project   Project?
+  status ProjectRequestStatus @default(DRAFT)
 
-    @@index([clientId])
-    @@index([websiteTypeId])
-    @@index([industryId])
-    @@index([status])
-  }
+  client      Client      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  websiteType WebsiteType @relation(fields: [websiteTypeId], references: [id])
+  industry    Industry?   @relation(fields: [industryId], references: [id], onDelete: SetNull)
 
-  //ProjectRequestFeature
+  selectedFeatures ProjectRequestFeature[]
+  customFeatures   CustomFeature[]
+  files            ProjectRequestFile[]
 
-  model ProjectRequestFeature {
-    id               String @id @default(cuid())
-    projectRequestId String
-    featureId        String
+  preferredContactMethod PreferredContactMethod?
+  whatsappCountryCode    String?
+  whatsappNumber         String?
+  messengerContact       String?
+  telegramUsername       String?
 
-    projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
-    feature        Feature        @relation(fields: [featureId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  project   Project?
 
-    @@unique([projectRequestId, featureId])
-    @@index([featureId])
-  }
+  @@index([clientId])
+  @@index([websiteTypeId])
+  @@index([industryId])
+  @@index([status])
+}
 
-  //customFeatures
-  model CustomFeature {
-    id               String @id @default(cuid())
-    projectRequestId String
-    title            String
-    description      String
+//ProjectRequestFeature
 
-    projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
+model ProjectRequestFeature {
+  id               String @id @default(cuid())
+  projectRequestId String
+  featureId        String
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
+  feature        Feature        @relation(fields: [featureId], references: [id])
 
-    @@index([projectRequestId])
-  }
+  @@unique([projectRequestId, featureId])
+  @@index([featureId])
+}
 
-  //ProjectRequestFile
+//customFeatures
+model CustomFeature {
+  id               String @id @default(cuid())
+  projectRequestId String
+  title            String
+  description      String
 
-  model ProjectRequestFile {
-    id               String @id @default(cuid())
-    projectRequestId String
+  projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
 
-    fileName String
-    fileUrl  String
-    fileType String?
-    fileSize Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
+  @@index([projectRequestId])
+}
 
-    createdAt DateTime @default(now())
+//ProjectRequestFile
 
-    @@index([projectRequestId])
-  }
+model ProjectRequestFile {
+  id               String @id @default(cuid())
+  projectRequestId String
 
-  //quotationModel
-  model Quotation {
-    id String @id @default(cuid())
+  fileName String
+  fileUrl  String
+  fileType String?
+  fileSize Int?
 
-    quotationNumber String @unique
+  projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
 
-    projectRequestId String @unique
+  createdAt DateTime @default(now())
 
-    subtotal Decimal
+  @@index([projectRequestId])
+}
 
-    discount Decimal?
+//quotationModel
+model Quotation {
+  id String @id @default(cuid())
 
-    tax Decimal?
+  quotationNumber String @unique
 
-    total Decimal
+  projectRequestId String @unique
 
-    depositRequired Decimal?
+  subtotal Decimal
 
-    estimatedDuration Int?
+  discount Decimal?
 
-    notes String?
+  tax Decimal?
 
-    validUntil DateTime?
+  total Decimal
 
-    status QuotationStatus @default(DRAFT)
+  depositRequired Decimal?
 
-    baseCurrency Currency
+  estimatedDuration Int?
 
-    baseAmount Decimal @db.Decimal(12, 2)
+  notes String?
 
-    displayCurrency Currency
+  validUntil DateTime?
 
-    displayAmount Decimal @db.Decimal(12, 2)
+  status QuotationStatus @default(DRAFT)
 
-    exchangeRate Decimal? @db.Decimal(12, 6)
+  baseCurrency Currency
 
-    exchangeRateDate DateTime?
+  baseAmount Decimal @db.Decimal(12, 2)
 
-    projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
+  displayCurrency Currency
 
-    items QuotationItem[]
+  displayAmount Decimal @db.Decimal(12, 2)
 
-    createdAt   DateTime     @default(now())
-    updatedAt   DateTime     @updatedAt
-    paymentPlan PaymentPlan?
-    project     Project?
-  }
+  exchangeRate Decimal? @db.Decimal(12, 6)
 
-  //QuotationItem
+  exchangeRateDate DateTime?
 
-  model QuotationItem {
-    id String @id @default(cuid())
+  projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
 
-    quotationId String
+  items QuotationItem[]
 
-    title String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  paymentPlan PaymentPlan?
+  project     Project?
+}
 
-    description String?
+//QuotationItem
 
-    quantity Int @default(1)
+model QuotationItem {
+  id String @id @default(cuid())
 
-    unitPrice Decimal
+  quotationId String
 
-    total Decimal
+  title String
 
-    quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
-  }
+  description String?
 
-  //payment plan
+  quantity Int @default(1)
 
-  model PaymentPlan {
-    id String @id @default(cuid())
+  unitPrice Decimal
 
-    quotationId String @unique
+  total Decimal
 
-    type PaymentPlanType
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+}
 
-    quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+//payment plan
 
-    installments PaymentInstallment[]
+model PaymentPlan {
+  id String @id @default(cuid())
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-  }
+  quotationId String @unique
 
-  //PaymentInstallment
+  type PaymentPlanType
 
-  model PaymentInstallment {
-    id String @id @default(cuid())
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
 
-    paymentPlanId String
+  installments PaymentInstallment[]
 
-    installmentNumber Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
-    percentage Decimal
+//PaymentInstallment
 
-    amount Decimal
+model PaymentInstallment {
+  id String @id @default(cuid())
 
-    dueDate DateTime?
+  paymentPlanId String
 
-    status InstallmentStatus @default(PENDING)
+  installmentNumber Int
 
-    paymentPlan PaymentPlan @relation(fields: [paymentPlanId], references: [id], onDelete: Cascade)
+  percentage Decimal
 
-    payment Payment?
+  amount Decimal
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-  }
+  dueDate DateTime?
 
-  //payment model
-  model Payment {
-    id String @id @default(cuid())
+  status InstallmentStatus @default(PENDING)
 
-    paymentInstallmentId String @unique
+  paymentPlan PaymentPlan @relation(fields: [paymentPlanId], references: [id], onDelete: Cascade)
 
-    amount Decimal
+  payment Payment?
 
-    paymentMethod PaymentMethod
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
-    status PaymentStatus @default(PENDING)
+//payment model
+model Payment {
+  id String @id @default(cuid())
 
-    transactionReference String?
+  paymentInstallmentId String @unique
 
-    paidAt DateTime?
+  amount Decimal
 
-    notes String?
+  paymentMethod PaymentMethod
 
-    paymentInstallment PaymentInstallment @relation(fields: [paymentInstallmentId], references: [id], onDelete: Cascade)
+  status PaymentStatus @default(PENDING)
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  transactionReference String?
 
-    @@index([paymentInstallmentId])
-    @@index([status])
-  }
+  paidAt DateTime?
 
-  model Project {
-    id String @id @default(cuid())
+  notes String?
 
-    projectCode String @unique
+  paymentInstallment PaymentInstallment @relation(fields: [paymentInstallmentId], references: [id], onDelete: Cascade)
 
-    projectRequestId String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    quotationId String @unique
+  @@index([paymentInstallmentId])
+  @@index([status])
+}
 
-    team ProjectTeam[]
+model Project {
+  id String @id @default(cuid())
 
-    name String
+  projectCode String @unique
 
-    description String?
+  projectRequestId String @unique
 
-    status ProjectStatus @default(PLANNING)
+  quotationId String @unique
 
-    priority ProjectPriority @default(MEDIUM)
+  team ProjectTeam[]
 
-    startDate DateTime?
+  name String
 
-    estimatedCompletionDate DateTime?
+  description String?
 
-    completedAt DateTime?
+  status ProjectStatus @default(PLANNING)
 
-    progress Int @default(0)
+  priority ProjectPriority @default(MEDIUM)
 
-    projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id])
+  startDate DateTime?
 
-    quotation Quotation @relation(fields: [quotationId], references: [id])
+  estimatedCompletionDate DateTime?
 
-    createdAt     DateTime       @default(now())
-    updatedAt     DateTime       @updatedAt
-    milestones    Milestone[]
-    activities    Activity[]
-    deliverables  Deliverable[]
-    notifications Notification[]
-    tasks         Task[]
-  }
+  completedAt DateTime?
 
-  //staff
-  model User {
-    id String @id @default(cuid())
+  progress Int @default(0)
 
-    firstName String
+  projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id])
 
-    lastName String
+  quotation Quotation @relation(fields: [quotationId], references: [id])
 
-    email String @unique
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  milestones    Milestone[]
+  activities    Activity[]
+  deliverables  Deliverable[]
+  notifications Notification[]
+  tasks         Task[]
+}
 
-    phone String?
+//staff
+model User {
+  id String @id @default(cuid())
 
-    avatarUrl String?
+  firstName String
 
-    isActive Boolean @default(true)
+  lastName String
 
-    roles UserRole[]
+  email String @unique
 
-    projectAssignments ProjectTeam[] @relation("ProjectMember")
+  phone String?
 
-    assignedProjectMembers ProjectTeam[] @relation("ProjectAssignmentCreator")
+  avatarUrl String?
 
-    createdAt     DateTime       @default(now())
-    updatedAt     DateTime       @updatedAt
-    tasks         Task[]
-    activities    Activity[]
-    notifications Notification[]
-  }
+  isActive Boolean @default(true)
 
-  //team roles
-  model Role {
-    id String @id @default(cuid())
+  roles UserRole[]
 
-    name String @unique
+  projectAssignments ProjectTeam[] @relation("ProjectMember")
 
-    description String?
+  assignedProjectMembers ProjectTeam[] @relation("ProjectAssignmentCreator")
 
-    users UserRole[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  tasks         Task[]
+  activities    Activity[]
+  notifications Notification[]
+}
 
-    projectAssignments ProjectTeam[]
+//team roles
+model Role {
+  id String @id @default(cuid())
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-  }
+  name String @unique
 
-  //UserRole
+  description String?
 
-  model UserRole {
-    id String @id @default(cuid())
+  users UserRole[]
 
-    userId String
+  projectAssignments ProjectTeam[]
 
-    roleId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
-    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+//UserRole
 
-    role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+model UserRole {
+  id String @id @default(cuid())
 
-    createdAt DateTime @default(now())
+  userId String
 
-    @@unique([userId, roleId])
-    @@index([roleId])
-  }
+  roleId String
 
-  //project team model
-  model ProjectTeam {
-    id String @id @default(cuid())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-    projectId String
-    userId    String
-    roleId    String
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
-    assignedById String?
+  createdAt DateTime @default(now())
 
-    assignedAt DateTime @default(now())
+  @@unique([userId, roleId])
+  @@index([roleId])
+}
 
-    project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+//project team model
+model ProjectTeam {
+  id String @id @default(cuid())
 
-    user User @relation("ProjectMember", fields: [userId], references: [id], onDelete: Cascade)
+  projectId String
+  userId    String
+  roleId    String
 
-    role Role @relation(fields: [roleId], references: [id])
+  assignedById String?
 
-    assignedBy User? @relation("ProjectAssignmentCreator", fields: [assignedById], references: [id])
+  assignedAt DateTime @default(now())
 
-    @@unique([projectId, userId, roleId])
-    @@index([projectId])
-    @@index([userId])
-    @@index([roleId])
-  }
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  //milestone
-  model Milestone {
-    id String @id @default(cuid())
+  user User @relation("ProjectMember", fields: [userId], references: [id], onDelete: Cascade)
 
-    projectId String
+  role Role @relation(fields: [roleId], references: [id])
 
-    name String
+  assignedBy User? @relation("ProjectAssignmentCreator", fields: [assignedById], references: [id])
 
-    description String?
+  @@unique([projectId, userId, roleId])
+  @@index([projectId])
+  @@index([userId])
+  @@index([roleId])
+}
 
-    order Int
+//milestone
+model Milestone {
+  id String @id @default(cuid())
 
-    tasks Task[]
+  projectId String
 
-    status MilestoneStatus @default(PENDING)
+  name String
 
-    progress Int @default(0)
+  description String?
 
-    startDate DateTime?
+  order Int
 
-    completedAt DateTime?
+  tasks Task[]
 
-    dueDate DateTime?
+  status MilestoneStatus @default(PENDING)
 
-    project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  progress Int @default(0)
 
-    //tasks Task[]
+  startDate DateTime?
 
-    createdAt DateTime @default(now())
+  completedAt DateTime?
 
-    updatedAt DateTime @updatedAt
+  dueDate DateTime?
 
-    @@unique([projectId, order])
-    @@index([projectId])
-    @@index([status])
-  }
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  //tasks, every tasks 2,3,4 belongs to one milestone
-  model Task {
-    id String @id @default(cuid())
+  //tasks Task[]
 
-    projectId String
+  createdAt DateTime @default(now())
 
-    milestoneId String
+  updatedAt DateTime @updatedAt
 
-    assignedToId String?
+  @@unique([projectId, order])
+  @@index([projectId])
+  @@index([status])
+}
 
-    title String
+//tasks, every tasks 2,3,4 belongs to one milestone
+model Task {
+  id String @id @default(cuid())
 
-    description String?
+  projectId String
 
-    status TaskStatus @default(TODO)
+  milestoneId String
 
-    priority TaskPriority @default(MEDIUM)
+  assignedToId String?
 
-    estimatedHours Float?
+  title String
 
-    actualHours Float?
+  description String?
 
-    dueDate DateTime?
+  status TaskStatus @default(TODO)
 
-    completedAt DateTime?
+  priority TaskPriority @default(MEDIUM)
 
-    milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  estimatedHours Float?
 
-    assignedTo User? @relation(fields: [assignedToId], references: [id])
+  actualHours Float?
 
-    project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  dueDate DateTime?
 
-    createdAt DateTime @default(now())
+  completedAt DateTime?
 
-    updatedAt  DateTime   @updatedAt
-    activities Activity[]
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
 
-    @@index([projectId])
-    @@index([milestoneId])
-    @@index([assignedToId])
-    @@index([status])
-  }
+  assignedTo User? @relation(fields: [assignedToId], references: [id])
 
-  model Activity {
-    id String @id @default(cuid())
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-    projectId String
+  createdAt DateTime @default(now())
 
-    userId String?
+  updatedAt  DateTime   @updatedAt
+  activities Activity[]
 
-    taskId String?
+  @@index([projectId])
+  @@index([milestoneId])
+  @@index([assignedToId])
+  @@index([status])
+}
 
-    title String
+model Activity {
+  id String @id @default(cuid())
 
-    description String?
+  projectId String
 
-    type ActivityType
+  userId String?
 
-    project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  taskId String?
 
-    user User? @relation(fields: [userId], references: [id])
+  title String
 
-    task Task? @relation(fields: [taskId], references: [id])
+  description String?
 
-    createdAt DateTime @default(now())
+  type ActivityType
 
-    @@index([projectId])
-    @@index([userId])
-    @@index([taskId])
-    @@index([type])
-  }
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  //deliverables
+  user User? @relation(fields: [userId], references: [id])
 
-  model Deliverable {
-    id String @id @default(cuid())
+  task Task? @relation(fields: [taskId], references: [id])
 
-    projectId String
+  createdAt DateTime @default(now())
 
-    title String
+  @@index([projectId])
+  @@index([userId])
+  @@index([taskId])
+  @@index([type])
+}
 
-    description String?
+//deliverables
 
-    type DeliverableType
+model Deliverable {
+  id String @id @default(cuid())
 
-    fileName String?
+  projectId String
 
-    fileUrl String?
+  title String
 
-    externalUrl String?
+  description String?
 
-    version String?
+  type DeliverableType
 
-    deliveredAt DateTime?
+  fileName String?
 
-    isClientVisible Boolean @default(true)
+  fileUrl String?
 
-    project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  externalUrl String?
 
-    createdAt DateTime @default(now())
+  version String?
 
-    updatedAt DateTime @updatedAt
+  deliveredAt DateTime?
 
-    @@index([projectId])
-    @@index([type])
-  }
+  isClientVisible Boolean @default(true)
 
-  model Notification {
-    id String @id @default(cuid())
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-    userId String?
+  createdAt DateTime @default(now())
 
-    clientId String?
+  updatedAt DateTime @updatedAt
 
-    projectId String?
+  @@index([projectId])
+  @@index([type])
+}
 
-    title String
+model Notification {
+  id String @id @default(cuid())
 
-    message String
+  userId String?
 
-    type NotificationType
+  clientId String?
 
-    isRead Boolean @default(false)
+  projectId String?
 
-    readAt DateTime?
+  title String
 
-    user User? @relation(fields: [userId], references: [id])
+  message String
 
-    client Client? @relation(fields: [clientId], references: [id])
+  type NotificationType
 
-    project Project? @relation(fields: [projectId], references: [id])
+  isRead Boolean @default(false)
 
-    createdAt DateTime @default(now())
+  readAt DateTime?
 
-    @@index([userId])
-    @@index([clientId])
-    @@index([projectId])
-    @@index([isRead])
-  }
+  user User? @relation(fields: [userId], references: [id])
 
-  model BusinessSettings {
-    id String @id @default(cuid())
+  client Client? @relation(fields: [clientId], references: [id])
 
-    companyName String
+  project Project? @relation(fields: [projectId], references: [id])
 
-    companyEmail String
+  createdAt DateTime @default(now())
 
-    companyPhone String?
+  @@index([userId])
+  @@index([clientId])
+  @@index([projectId])
+  @@index([isRead])
+}
 
-    companyAddress String?
+model BusinessSettings {
+  id String @id @default(cuid())
 
-    websiteUrl String?
+  companyName String
 
-    logoUrl String?
+  companyEmail String
 
-    currency Currency @default(NGN)
+  companyPhone String?
 
-    timezone String @default("Africa/Lagos")
+  companyAddress String?
 
-    quotationValidityDays Int @default(14)
+  websiteUrl String?
 
-    defaultDepositPercentage Decimal @db.Decimal(5, 2)
+  logoUrl String?
 
-    maxInstallments Int @default(3)
+  currency Currency @default(NGN)
 
-    taxEnabled Boolean @default(false)
+  timezone String @default("Africa/Lagos")
 
-    taxPercentage Decimal? @db.Decimal(5, 2)
+  quotationValidityDays Int @default(14)
 
-    maintenanceMode Boolean @default(false)
+  defaultDepositPercentage Decimal @db.Decimal(5, 2)
 
-    createdAt DateTime @default(now())
+  maxInstallments Int @default(3)
 
-    updatedAt DateTime @updatedAt
-  }
+  taxEnabled Boolean @default(false)
 
-  model PricingConfiguration {
-    id String @id @default(cuid())
+  taxPercentage Decimal? @db.Decimal(5, 2)
 
-    websiteTypeId String?
+  maintenanceMode Boolean @default(false)
 
-    industryId String?
+  createdAt DateTime @default(now())
 
-    featureId String?
+  updatedAt DateTime @updatedAt
+}
 
-    name String
+model PricingConfiguration {
+  id String @id @default(cuid())
 
-    description String?
+  websiteTypeId String?
 
-    pricingType PricingType
+  industryId String?
 
-    amount Decimal @db.Decimal(12, 2)
+  featureId String?
 
-    isActive Boolean @default(true)
+  name String
 
-    websiteType WebsiteType? @relation(fields: [websiteTypeId], references: [id])
+  description String?
 
-    industry Industry? @relation(fields: [industryId], references: [id])
+  pricingType PricingType
 
-    feature Feature? @relation(fields: [featureId], references: [id])
+  amount Decimal @db.Decimal(12, 2)
 
-    createdAt DateTime @default(now())
+  isActive Boolean @default(true)
 
-    updatedAt DateTime @updatedAt
+  websiteType WebsiteType? @relation(fields: [websiteTypeId], references: [id])
 
-    @@index([websiteTypeId])
-    @@index([industryId])
-    @@index([featureId])
-  }
+  industry Industry? @relation(fields: [industryId], references: [id])
+
+  feature Feature? @relation(fields: [featureId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@index([websiteTypeId])
+  @@index([industryId])
+  @@index([featureId])
+}

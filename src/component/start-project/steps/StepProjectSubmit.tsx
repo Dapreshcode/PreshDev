@@ -87,6 +87,11 @@ export default function StepProjectSubmit({
     timeline: data.timeline,
     budget: data.budget,
     currency: data.currency,
+    preferredContactMethod: data.preferredContactMethod,
+    whatsappCountryCode: data.whatsAppCountryCode,
+    whatsappNumber: data.whatsappNumber,
+    messengerContact: data.messengerContact,
+    telegramUsername: data.telegramUsername,
   }),
 });
 

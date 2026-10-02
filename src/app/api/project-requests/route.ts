@@ -46,6 +46,11 @@
             hasContent,
 
             timeline,
+            preferredContactMethod,
+            whatsappCountryCode,
+            whatsappNumber,
+            messengerContact,
+            telegramUsername,
             budget,
             currency,
             } = body;
@@ -192,7 +197,11 @@
 
                 hasContent: Boolean(hasContent),
 
-                
+                preferredContactMethod: preferredContactMethod || null,
+                whatsappCountryCode: whatsappCountryCode || null,
+                whatsappNumber: whatsappNumber || null,
+                messengerContact: messengerContact || null,
+                telegramUsername: telegramUsername || null,
 
                 status: "DRAFT",
                 },

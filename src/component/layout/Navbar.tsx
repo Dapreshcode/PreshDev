@@ -5,10 +5,10 @@ import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
 const navLinks = [
+  { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
   { label: "Our Work", href: "/work" },
   { label: "Pricing", href: "/pricing" },
-  { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -80,6 +80,7 @@ export default function Navbar() {
                   {link.label}
                 </Link>
               ))}
+              
 
               <Link
                 href="/start-project"

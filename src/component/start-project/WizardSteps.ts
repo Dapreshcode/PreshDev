@@ -124,9 +124,7 @@
             description: "...",
             component: StepFeatures,
             autoAdvance: false,
-            isValid: (data) =>
-              data.selectedFeatureIds.length > 0 ||
-              data.customFeatures.length > 0,
+            isValid:  () => true,
               
           },
         7: {

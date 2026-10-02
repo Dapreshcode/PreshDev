@@ -25,6 +25,15 @@
     clientName: "",
     clientEmail: "",
     clientPhone: "",
+    clientPhoneCountryCode: "+234",
+    clientCountry: "NG",
+    preferredContactMethod: null,
+
+    whatsAppCountryCode: "+234",
+    whatsappNumber: "",
+
+    messengerContact: "",
+    telegramUsername: "",
 
     businessName: "",
     businessDescription: "",

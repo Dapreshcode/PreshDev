@@ -1,4 +1,4 @@
-  import { LogoOption } from "@/generated/prisma/enums";
+ import { LogoOption, PreferredContactMethod } from "@/generated/prisma/enums";
 
   export interface ProjectRequestForm {
   // Step 1
@@ -13,6 +13,15 @@
   clientName: string;
   clientEmail: string;
   clientPhone: string;
+  clientPhoneCountryCode: string;
+  clientCountry: string;
+  preferredContactMethod: PreferredContactMethod | null;
+  whatsAppCountryCode: string;
+  whatsappNumber: string;
+
+  messengerContact: string;
+  telegramUsername: string;
+
 
   businessName: string;
   businessDescription: string;

@@ -14,7 +14,7 @@ export default function StepProjectSuccess({
   onStartAnother,
 }: StepProjectSuccessProps) {
   return (
-    <div className="mx-auto max-w-2xl space-y-8 text-center mt-20">
+     <div className="mx-auto min-h-screen max-w-2xl space-y-8 px-4 py-12 text-center">
       <div className="rounded-2xl border border-accent/20 bg-accent/5 p-10">
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent/10 text-accent">
           <CheckCircle2 size={42} />
@@ -48,7 +48,7 @@ export default function StepProjectSuccess({
           What happens next?
         </h2>
 
-        <div className="mt-5 space-y-4">
+        <div className="mt-5 space-y-4 mb-6">
           <div>
             <p className="text-sm font-medium text-text-primary">
               We review your request
