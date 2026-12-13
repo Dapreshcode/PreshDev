@@ -484,10 +484,10 @@ WhatsApp number
 <div className="flex gap-2">
 <select
 id="whatsappCountryCode"
-value={data.whatsappCountryCode}
+value={data.whatsAppCountryCode}
 onChange={(e) =>
 updateField(
-"whatsappCountryCode",
+"whatsAppCountryCode",
 e.target.value
 )
 }
