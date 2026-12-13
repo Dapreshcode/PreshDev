@@ -598,7 +598,7 @@ return data.clientPhone
 
 case "WHATSAPP":
 return data.whatsappNumber
-? `${data.whatsappCountryCode} ${data.whatsappNumber}`
+? `${data.whatsAppCountryCode} ${data.whatsappNumber}`
 : "Not provided";
 
 case "FACEBOOK_MESSENGER":
