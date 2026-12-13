@@ -23,6 +23,28 @@ export default function StepWebsiteType({
 });
 
   const { data, updateField, nextStep } = useProjectWizard();
+//context destructuring to get the data, updateField and nextStep functions from the useProjectWizard hook
+const ownerTypes = [
+  {
+    value: "INDIVIDUAL",
+    title: "Individual",
+    description:
+      "For personal websites, portfolios, creators, and individual projects.",
+  },
+  {
+    value: "BUSINESS",
+    title: "Business",
+    description:
+      "For companies, startups, entrepreneurs, and commercial ventures.",
+  },
+  {
+    value: "ORGANIZATION",
+    title: "Organization",
+    description:
+      "For institutions, nonprofits, associations, and other organizations.",
+  },
+] as const;
+
   const [pendingId, setPendingId] = useState<string | null>(null);
 
  const handleSelect = (id: string) => {
@@ -47,6 +69,62 @@ export default function StepWebsiteType({
 };
 
   return (
+  <div className="space-y-10">
+    <section>
+      <div className="mb-5">
+        <h2 className="text-xl font-semibold text-text-primary">
+          Who is this project for?
+        </h2>
+
+        <p className="mt-2 text-sm leading-6 text-text-muted">
+          This helps us ask questions relevant to your project.
+        </p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {ownerTypes.map((owner) => {
+          const selected = data.projectOwnerType === owner.value;
+
+          return (
+            <button
+              key={owner.value}
+              type="button"
+              aria-pressed={selected}
+              onClick={() =>
+                updateField("projectOwnerType", owner.value)
+              }
+              className={`
+                rounded-2xl border p-5 text-left transition-all duration-200
+                ${
+                  selected
+                    ? "border-yellow-400 bg-yellow-400/5 ring-2 ring-yellow-400/20"
+                    : "border-slate-700 hover:border-yellow-400 hover:bg-slate-900"
+                }
+              `}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-semibold text-text-primary">
+                  {owner.title}
+                </h3>
+
+                {selected && (
+                  <CheckCircle2
+                    className="text-yellow-400"
+                    size={20}
+                  />
+                )}
+              </div>
+
+              <p className="mt-3 text-sm leading-6 text-text-muted">
+                {owner.description}
+              </p>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+
+    {/* Keep your existing website-type grid here */}
     <div className="grid gap-6 md:grid-cols-2">
       {sortedWebsiteTypes.map((type) => {
         const selected = data.websiteTypeId === type.id || pendingId === type.id;
@@ -127,5 +205,6 @@ export default function StepWebsiteType({
         );
       })}
     </div>
-  );
+  </div>
+);
 }

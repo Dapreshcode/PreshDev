@@ -1,4 +1,4 @@
-  "use client";
+"use client";
 
   import {
     createContext,
@@ -6,17 +6,19 @@
     useEffect,
     useMemo,
     useState,
+    useCallback,
     ReactNode,
   } from "react";
 
   import { ProjectRequestForm } from "@/types/Project-request";
-  import { Value } from "@prisma/client/runtime/client";
+  
 
   const TOTAL_STEPS = 12;
 
   const STORAGE_KEY = "preshdev_project_wizard";
 
   const initialData: ProjectRequestForm = {
+    projectOwnerType: "",
     websiteTypeId: "",
     industryId: "",
     otherIndustry: "",
@@ -62,6 +64,7 @@
     logoOption: null,
     additionalRequirements: "",
     files: [],
+    logoFiles: [],
 
     hasContent: false,
 
@@ -72,12 +75,15 @@
     currency: "",
   };
 
-  type PersistedWizardData = Omit<ProjectRequestForm, "files">;
+  type PersistedWizardData = Omit<ProjectRequestForm, "files" | "logoFiles">;
 
-  interface StoredWizardState {
-    currentStep: number;
-    data: PersistedWizardData;
-  }
+const MAX_DRAFT_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+interface StoredWizardState {
+  currentStep: number;
+  data: PersistedWizardData;
+  savedAt?: number;
+}
 
 
 
@@ -118,7 +124,7 @@
 
 
 
-  export function ProjectWizardProvider({
+export function ProjectWizardProvider({
     children,
   }: ProviderProps) {
     const [currentStep, setCurrentStep] = useState(1);
@@ -145,6 +151,10 @@
 
         if (stored) {
           const parsed: StoredWizardState = JSON.parse(stored);
+          if (parsed.savedAt && Date.now() - parsed.savedAt > MAX_DRAFT_AGE_MS) {
+         localStorage.removeItem(STORAGE_KEY);
+         return;
+        }
 
           if (
             parsed &&
@@ -166,6 +176,7 @@
               * Files cannot be restored from localStorage.
               */
               files: [],
+              logoFiles: [],
             });
           }
         }
@@ -188,12 +199,13 @@
     if (!hydrated) return;
 
     try {
-      const { files, ...persistedData } = data;
+      const { files, logoFiles, ...persistedData } = data;
 
-      const stateToStore: StoredWizardState = {
-        currentStep,
-        data: persistedData,
-      };
+     const stateToStore: StoredWizardState = {
+      currentStep,
+      data: persistedData,
+      savedAt: Date.now(),
+     };
 
       localStorage.setItem(
         STORAGE_KEY,
@@ -207,92 +219,80 @@
     }
   }, [data, currentStep, hydrated]);
 
-    const nextStep = () => {
-      setCurrentStep((prev) =>
-        Math.min(prev + 1, TOTAL_STEPS),
-      );
-    };
 
-    const previousStep = () => {
-      setCurrentStep((prev) =>
-        Math.max(prev - 1, 1),
-      );
-    };
 
-    const goToStep = (step: number) => {
-      setCurrentStep(
-        Math.min(
-          Math.max(step, 1),
-          TOTAL_STEPS,
-        ),
-      );
-    };
+  {/*useMemo depends only on [currentStep, data], but the value it builds includes the functions */}
 
-    function updateField<K extends keyof ProjectRequestForm>(
-      field: K,
-      value: ProjectRequestForm[K],
-    ) {
-      setData((previous) => ({
-        ...previous,
-        [field]: value,
-      }));
-    }
+const nextStep = useCallback(() => {
+  setCurrentStep((prev) => Math.min(prev + 1, TOTAL_STEPS));
+}, []);
 
-    function updateFields(
-      values: Partial<ProjectRequestForm>,
-    ) {
-      setData((previous) => ({
-        ...previous,
-        ...values,
-      }));
-    }
+const previousStep = useCallback(() => {
+  setCurrentStep((prev) => Math.max(prev - 1, 1));
+}, []);
 
-    const toggleProjectGoal = (goal: string) => {
-      setData((previous) => {
-        const exists =
-          previous.projectGoals.includes(goal);
+const goToStep = useCallback((step: number) => {
+  setCurrentStep(Math.min(Math.max(step, 1), TOTAL_STEPS));
+}, []);
 
-        return {
-          ...previous,
-          projectGoals: exists
-            ? previous.projectGoals.filter(
-                (g) => g !== goal,
-              )
-            : [
-                ...previous.projectGoals,
-                goal,
-              ],
-        };
-      });
-    };
+const updateField = useCallback(
+  <K extends keyof ProjectRequestForm>(
+    field: K,
+    value: ProjectRequestForm[K],
+  ) => {
+    setData((previous) => ({ ...previous, [field]: value }));
+  },
+  [],
+);
 
-    //reset after submission to step 1
-  const resetWizard = () => {
+const updateFields = useCallback((values: Partial<ProjectRequestForm>) => {
+  setData((previous) => ({ ...previous, ...values }));
+}, []);
+
+const toggleProjectGoal = useCallback((goal: string) => {
+  setData((previous) => ({
+    ...previous,
+    projectGoals: previous.projectGoals.includes(goal)
+      ? previous.projectGoals.filter((g) => g !== goal)
+      : [...previous.projectGoals, goal],
+  }));
+}, []);
+
+const resetWizard = useCallback(() => {
+  try {
     localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // storage unavailable (e.g. private mode); nothing to clear
+  }
+  setData({ ...initialData });
+  setCurrentStep(1);
+}, []);
 
-    setData({ ...initialData });
-    setCurrentStep(1);
-  };
-
-    const value = useMemo(
-      () => ({
-        currentStep,
-        totalSteps: TOTAL_STEPS,
-
-        data,
-
-        nextStep,
-        previousStep,
-        goToStep,
-
-        updateField,
-        updateFields,
-
-        toggleProjectGoal,
-        resetWizard,
-      }),
-      [currentStep, data],
-    );
+const value = useMemo(
+  () => ({
+    currentStep,
+    totalSteps: TOTAL_STEPS,
+    data,
+    nextStep,
+    previousStep,
+    goToStep,
+    updateField,
+    updateFields,
+    toggleProjectGoal,
+    resetWizard,
+  }),
+  [
+    currentStep,
+    data,
+    nextStep,
+    previousStep,
+    goToStep,
+    updateField,
+    updateFields,
+    toggleProjectGoal,
+    resetWizard,
+  ],
+);
 
     return (
       <ProjectWizardContext.Provider value={value}>

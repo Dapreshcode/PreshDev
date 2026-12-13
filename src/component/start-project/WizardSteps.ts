@@ -17,19 +17,15 @@
   
 
 
-            export interface WizardStepDefinition {
-            title: string;
-            description: string;
+type Resolvable = string | ((data: ProjectRequestForm) => string);
 
-            autoAdvance: boolean;
-            
-
-            isValid: (data: ProjectRequestForm) => boolean;
-
-            component: React.ComponentType<{
-            wizardData: WizardData;
-            }>;
-            }
+export interface WizardStepDefinition {
+  title: Resolvable;
+  description: Resolvable;
+  autoAdvance: boolean;
+  isValid: (data: ProjectRequestForm) => boolean;
+  component: React.ComponentType<{ wizardData: WizardData }>;
+}
 
              const StepSubmitPlaceholder = () => null;
 
@@ -87,23 +83,36 @@
   },
             },
 
-            4:{
-                title: "Tell us about your business",
-                description:
-                  "Provide some information about your business and how we can reach you.",
+            4: {
+  title: (d) =>
+    d.projectOwnerType === "INDIVIDUAL"
+      ? "Tell us about you and your project"
+      : d.projectOwnerType === "ORGANIZATION"
+        ? "Tell us about your organization"
+        : "Tell us about your business",
+  description: (d) =>
+    d.projectOwnerType === "INDIVIDUAL"
+      ? "Share your contact details and a little about what you want to build."
+      : "Provide some information and how we can reach you.",
+  component: StepBusinessInfo,
+  autoAdvance: false,
+  isValid: (data) => {
+    const base =
+      data.clientName.trim() &&
+      data.clientEmail.trim() &&
+      data.clientPhone.trim() &&
+      data.businessDescription.trim();
 
-                component: StepBusinessInfo,
+    if (data.projectOwnerType === "INDIVIDUAL") return Boolean(base);
 
-                autoAdvance: false,
-
-                isValid: (data) =>
-                  data.clientName.trim().length > 0 &&
-                  data.clientEmail.trim().length > 0 &&
-                  data.clientPhone.trim().length > 0 &&
-                  data.businessName.trim().length > 0 &&
-                  data.countryOfOperation.trim().length > 0 &&
-                  data.servicesOffered.length > 0,
-              },
+    return Boolean(
+      base &&
+        data.businessName.trim() &&
+        data.countryOfOperation.trim() &&
+        data.servicesOffered.length > 0,
+    );
+  },
+},
 
         5: {
           title: "Tell us about your project",

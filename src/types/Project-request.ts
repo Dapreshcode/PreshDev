@@ -1,6 +1,14 @@
  import { LogoOption, PreferredContactMethod } from "@/generated/prisma/enums";
 
+ export type ProjectOwnerType =
+  | "INDIVIDUAL"
+  | "BUSINESS"
+  | "ORGANIZATION";
+
   export interface ProjectRequestForm {
+
+  projectOwnerType: ProjectOwnerType | "";
+ 
   // Step 1
   websiteTypeId: string;
   otherWebsiteType: string;
@@ -57,6 +65,7 @@
   logoOption: LogoOption | null;
   additionalRequirements: string;
   files: File[];
+  logoFiles: File[];
 
   // Step 10
   hasContent: boolean;

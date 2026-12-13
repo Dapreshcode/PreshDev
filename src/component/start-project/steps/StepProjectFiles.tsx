@@ -63,6 +63,10 @@ export default function StepProjectFiles() {
           <p className="mt-2 text-xs text-text-muted">
             Images, PDFs, documents and other project references
           </p>
+
+          <p className="text-xs leading-5 text-text-muted">
+          If you refresh or leave this page, you'll need to select your files again.
+          </p>
         </button>
 
         <input

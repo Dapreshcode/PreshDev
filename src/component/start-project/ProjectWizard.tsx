@@ -126,15 +126,16 @@ export default function ProjectWizard({
   // Prevent background scrolling
   // ----------------------------------------
 
+
   useEffect(() => {
-    document.body.style.overflow = mounted
-      ? "hidden"
-      : "";
+    // Prevent background scrolling only while the wizard overlay is open.
+    document.body.style.overflow =
+      mounted && !submissionResult ? "hidden" : "";
 
     return () => {
       document.body.style.overflow = "";
     };
-  }, [mounted]);
+  }, [mounted, submissionResult]);
 
   // ----------------------------------------
   // Submission success
@@ -174,10 +175,13 @@ export default function ProjectWizard({
   // Wizard
   // ----------------------------------------
 
+  const resolve = (v: string | ((d: typeof data) => string)) =>
+  typeof v === "function" ? v(data) : v;
+
   const wizard = (
     <WizardLayout
-      title={currentConfig.title}
-      description={currentConfig.description}
+      title={resolve(currentConfig.title)}
+      description={resolve(currentConfig.description)}
       currentStep={currentStep}
       totalSteps={totalSteps}
       canGoBack={currentStep > 1}
