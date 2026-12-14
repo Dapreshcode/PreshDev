@@ -1,5 +1,7 @@
     import { PrismaClient, FeatureCategory } from "../src/generated/prisma/client";
     import { PrismaPg } from "@prisma/adapter-pg";
+    import { hashPassword } from "better-auth/crypto";
+    import { randomUUID } from "crypto";
 
 
     const adapter = new PrismaPg({ 
@@ -1523,6 +1525,123 @@
     console.log("✅ Industries seeded successfully.");
 
 
+
+    //admin area starts here
+async function seedAdminRole() {
+  await prisma.role.upsert({
+    where: { name: "ADMIN" },
+    update: {},
+    create: { name: "ADMIN", description: "Full access to the admin panel" },
+  });
+}
+
+async function seedBusinessSettings() {
+  const existing = await prisma.businessSettings.findFirst();
+  if (existing) {
+    console.log("ℹ️ Business settings already exist; leaving them unchanged.");
+    return;
+  }
+
+  const email = process.env.SEED_COMPANY_EMAIL;
+  const deposit = Number(process.env.SEED_DEPOSIT_PERCENT);
+
+  if (!email || !(deposit > 0 && deposit <= 100)) {
+    throw new Error(
+      "Set SEED_COMPANY_EMAIL and SEED_DEPOSIT_PERCENT (1-100) before seeding business settings.",
+    );
+  }
+
+  await prisma.businessSettings.create({
+    data: {
+      companyName: process.env.SEED_COMPANY_NAME || "Presh Dev",
+      companyEmail: email,
+      companyPhone: process.env.SEED_COMPANY_PHONE || null,
+      websiteUrl: process.env.SEED_WEBSITE_URL || null,
+      currency: "NGN",
+      timezone: "Africa/Lagos",
+      defaultDepositPercentage: deposit,
+      enabledCurrencies: ["NGN"],
+    },
+  });
+}
+
+async function seedPaymentAccount() {
+  const bankName = process.env.SEED_BANK_NAME;
+  const accountName = process.env.SEED_BANK_ACCOUNT_NAME;
+  const accountNumber = process.env.SEED_BANK_ACCOUNT_NUMBER;
+
+  if (!bankName || !accountName || !accountNumber) {
+    console.warn("⚠️ Bank details not provided; skipping NGN payment account.");
+    return;
+  }
+
+  const existing = await prisma.paymentAccount.findFirst({
+    where: { currency: "NGN", accountNumber },
+  });
+  if (existing) return;
+
+  await prisma.paymentAccount.create({
+    data: {
+      label: `${bankName} NGN`,
+      currency: "NGN",
+      bankName,
+      accountName,
+      accountNumber,
+      isActive: true,
+    },
+  });
+}    
+
+
+
+const firstName = process.env.SEED_ADMIN_FIRST_NAME?.trim() || "Admin";
+const lastName = process.env.SEED_ADMIN_LAST_NAME?.trim() || "User";
+    
+
+  async function seedAdminUser() {
+  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.SEED_ADMIN_PASSWORD;
+
+  if (!email || !password) {
+    console.warn("⚠️ SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD not set; skipping admin user.");
+    return;
+  }
+  if (password.length < 12) {
+    throw new Error("SEED_ADMIN_PASSWORD must be at least 12 characters.");
+  }
+
+  const role = await prisma.role.findUnique({ where: { name: "ADMIN" } });
+  if (!role) throw new Error("ADMIN role not found. Run seedAdminRole() first.");
+
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    console.log("ℹ️ Admin user already exists; leaving it unchanged.");
+    return;
+  }
+
+  const id = randomUUID();
+  const passwordHash = await hashPassword(password);
+
+await prisma.user.create({
+  data: {
+    id,
+    email,
+    firstName,
+    lastName,
+    name: `${firstName} ${lastName}`.trim(),
+    emailVerified: true,
+    isActive: true,
+    accounts: {
+      create: { accountId: id, providerId: "credential", password: passwordHash },
+    },
+    roles: { create: { roleId: role.id } },
+  },
+});
+
+  console.log("✅ Admin user created.");
+}
+
+
     //Seed Features
     await seedFeatures(defaultFeatures);
     await seedFeatures(websiteFeatures);
@@ -1532,6 +1651,12 @@
     //await seedFeatures(realEstateFeatures); 
     await seedFeatures(softwareFeatures);
     await seedFeatures(industryFeatures);   // ← Missing
+
+    await seedAdminRole();
+    await seedBusinessSettings();
+    await seedPaymentAccount();
+    await seedAdminUser();
+    
     console.log("✅ All features seeded successfully.");
     console.log("🌱 Starting Presh Dev database seed...");
 

@@ -10,6 +10,21 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
+      SEED_COMPANY_NAME: ${{ secrets.SEED_COMPANY_NAME }}
+      SEED_COMPANY_EMAIL: ${{ secrets.SEED_COMPANY_EMAIL }}
+      SEED_COMPANY_PHONE: ${{ secrets.SEED_COMPANY_PHONE }}
+      SEED_WEBSITE_URL: ${{ secrets.SEED_WEBSITE_URL }}
+      SEED_DEPOSIT_PERCENT: ${{ secrets.SEED_DEPOSIT_PERCENT }}
+
+      SEED_BANK_NAME: ${{ secrets.SEED_BANK_NAME }}
+      SEED_BANK_ACCOUNT_NAME: ${{ secrets.SEED_BANK_ACCOUNT_NAME }}
+      SEED_BANK_ACCOUNT_NUMBER: ${{ secrets.SEED_BANK_ACCOUNT_NUMBER }}
+
+      SEED_ADMIN_EMAIL: ${{ secrets.SEED_ADMIN_EMAIL }}
+      SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+      SEED_ADMIN_FIRST_NAME: ${{ secrets.SEED_ADMIN_FIRST_NAME }}
+      SEED_ADMIN_LAST_NAME: ${{ secrets.SEED_ADMIN_LAST_NAME }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

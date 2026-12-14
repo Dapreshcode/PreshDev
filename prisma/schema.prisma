@@ -696,6 +696,16 @@ enum QuotationSource {
 
     avatarUrl String?
 
+    name          String  @default("")      // ADD: Better Auth requires a display name
+
+    emailVerified Boolean @default(false)   // ADD
+
+    image         String?                   // ADD (unused for now)
+
+    sessions Session[]                      // ADD
+    
+    accounts Account[]                      // ADD
+
     isActive Boolean @default(true)
 
     roles UserRole[]
@@ -1082,6 +1092,62 @@ enum QuotationSource {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
   }
+
+
+
+
+  //Authentication better Auth
+  model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// Login attempt counter that works across serverless instances
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
 
 
  
