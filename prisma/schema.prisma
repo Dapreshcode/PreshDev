@@ -249,6 +249,11 @@ enum QuotationSource {
   CUSTOM
 }
 
+enum EmailStatus {
+  SENT
+  FAILED
+}
+
 
 
   //client
@@ -1147,6 +1152,23 @@ model RateLimit {
   key         String @unique
   count       Int
   lastRequest BigInt
+}
+
+
+
+model EmailLog {
+  id                String      @id @default(cuid())
+  toEmail           String
+  subject           String
+  template          String
+  status            EmailStatus
+  providerMessageId String?
+  error             String?
+  projectRequestId  String?
+  createdAt         DateTime    @default(now())
+
+  @@index([projectRequestId])
+  @@index([status, createdAt])
 }
 
 

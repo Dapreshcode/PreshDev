@@ -11,15 +11,24 @@ const ALLOWED = [
 ];
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as HandleUploadBody;
+  // TEMPORARY: remove after debugging
+ 
+
+  let body: HandleUploadBody;
+  try {
+    body = (await request.json()) as HandleUploadBody;
+  } catch {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
 
   try {
     const json = await handleUpload({
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
-        if (!pathname.startsWith("project-requests/") || pathname.includes("..")) {
-          throw new Error("Invalid upload path.");
+        const segments = pathname.split("/");
+        if (!pathname.startsWith("project-requests/") || segments.includes("..")) {
+          throw new Error(`Invalid upload path: ${pathname}`);
         }
         return {
           allowedContentTypes: ALLOWED,
@@ -32,6 +41,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(json);
   } catch (error) {
+    console.error("[uploads] token generation failed:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Upload failed." },
       { status: 400 },

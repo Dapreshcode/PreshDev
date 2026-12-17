@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
+import { sendNewRequestAlert } from "@/lib/norifications";
 
 const OWNER_TYPES = ["INDIVIDUAL", "BUSINESS", "ORGANIZATION"] as const;
 const CURRENCIES = ["NGN", "USD", "EUR", "GBP", "CAD", "AUD"] as const;
@@ -252,6 +253,9 @@ export async function POST(request: Request) {
 
       return { projectRequest };
     });
+
+   
+    after(() => sendNewRequestAlert(result.projectRequest.id));
 
     return NextResponse.json(
       {

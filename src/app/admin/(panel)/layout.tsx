@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth/admin-auth";
 import SignOutButton from "./SignOutButton";
+import Link from "next/link";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
@@ -7,7 +8,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-background">
       <header className="flex items-center justify-between border-b border-border px-6 py-4">
-        <span className="font-semibold text-text-primary">Presh Dev Admin</span>
+       <nav className="flex items-center gap-6">
+      <Link href="/admin" className="font-semibold text-text-primary">Presh Dev Admin</Link>
+      <Link href="/admin/requests" className="text-sm text-text-muted hover:text-accent">Requests</Link>
+   </nav>
         <div className="flex items-center gap-4">
           <span className="text-sm text-text-muted">{admin.email}</span>
           <SignOutButton />

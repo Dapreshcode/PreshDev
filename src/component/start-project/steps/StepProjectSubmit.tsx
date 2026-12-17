@@ -34,11 +34,15 @@ export default function StepProjectSubmit({
           uploadProjectFiles(data.files, "OTHER"),
         ]);
         files = [...logos, ...others];
-      } catch {
-        throw new Error(
-          "We couldn't upload your files. Please check your connection and try again.",
-        );
       }
+        catch (uploadError) {
+  console.error("File upload failed:", uploadError);
+  throw new Error(
+    process.env.NODE_ENV === "development" && uploadError instanceof Error
+      ? `File upload failed: ${uploadError.message}`
+      : "We couldn't upload your files. Please check your connection and try again.",
+  );
+}
 
       // 2. Save the request
       const response = await fetch("/api/project-requests", {
@@ -48,7 +52,7 @@ export default function StepProjectSubmit({
           client: {
             name: data.clientName,
             email: data.clientEmail,
-            phone: data.clientPhone,
+            phone: `${data.clientPhoneCountryCode} ${data.clientPhone}`.trim(),
             country: data.clientCountry,
           },
           projectOwnerType: data.projectOwnerType,
