@@ -10,6 +10,7 @@ import {
 } from "@/lib/admin/format";
 import StatusBadge from "@/component/admin/StatusBadge";
 import StatusForm from "./StatusForm";
+import { estimateRequest } from "@/lib/pricing/pricing";
 
 const LOCKED = ["QUOTED", "ACCEPTED", "CONVERTED"];
 
@@ -82,6 +83,9 @@ export default async function RequestDetailPage({
   orderBy: { feature: { name: "asc" } },
 });
 
+  //pricing
+  const estimate = await estimateRequest(r.id);
+
    const defaultIds = new Set(defaultFeatures.map((d) => d.feature.id));
 // Selected features, minus any that are already defaults (avoids duplicates)
   const additionalFeatures = r.selectedFeatures
@@ -131,11 +135,19 @@ export default async function RequestDetailPage({
 
       <Section title="Status">
         <StatusForm requestId={r.id} current={r.status} locked={LOCKED.includes(r.status)} />
-        <p className="text-sm text-text-muted">
-          {r.quotation
-            ? `Quotation ${r.quotation.quotationNumber} (${r.quotation.status.toLowerCase()})`
-            : "No quotation yet."}
-        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <p className="text-sm text-text-muted">
+            {r.quotation
+              ? `Quotation ${r.quotation.quotationNumber} (${r.quotation.status.toLowerCase()})`
+              : "No quotation yet."}
+          </p>
+          <Link
+            href={`/admin/requests/${r.id}/quotation`}
+            className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-background transition hover:opacity-90"
+          >
+            {r.quotation ? "Open quotation" : "Create quotation"}
+          </Link>
+        </div>
       </Section>
 
       <Section title="Client">
@@ -191,6 +203,49 @@ export default async function RequestDetailPage({
           <Field label="Preferred currency">{r.preferredCurrency}</Field>
         </div>
       </Section>
+
+      {estimate && (
+  <Section title="Price estimate (NGN)">
+    {estimate.base ? (
+      <div className="flex justify-between text-sm text-text-primary">
+        <span>{estimate.base.label}</span>
+        <span>{formatMoney(estimate.base.amount, "NGN")}</span>
+      </div>
+    ) : (
+      <p className="text-sm text-amber-400">
+        No base price is set for this website type. Set it on the Pricing page, or price it by hand.
+      </p>
+    )}
+
+   {/**pricing  */}
+    {estimate.optional.map((l) => (
+      <div key={l.label} className="flex justify-between text-sm text-text-primary">
+        <span>+ {l.label}</span>
+        <span>{formatMoney(l.amount, "NGN")}</span>
+      </div>
+    ))}
+
+    <div className="flex justify-between border-t border-border pt-3 font-semibold text-text-primary">
+      <span>Estimated subtotal</span>
+      <span>{formatMoney(estimate.subtotal, "NGN")}</span>
+    </div>
+
+    {estimate.unpricedOptional.length > 0 && (
+      <p className="text-sm text-text-muted">
+        Selected but not priced yet: {estimate.unpricedOptional.join(", ")}
+      </p>
+    )}
+    {estimate.custom.length > 0 && (
+      <p className="text-sm text-text-muted">
+        Custom features to assess by hand: {estimate.custom.join(", ")}
+      </p>
+    )}
+    <p className="text-xs text-text-muted">
+      Excludes domain, hosting, custom work, discount and tax, which you add in the quotation.
+      {r.budget && r.budgetCurrency === "NGN" ? ` Client budget: ${formatMoney(r.budget, "NGN")}.` : ""}
+    </p>
+  </Section>
+)}
 
       {!isIndividual && (
         <Section title={r.projectOwnerType === "ORGANIZATION" ? "Organization" : "Business"}>

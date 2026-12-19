@@ -255,6 +255,13 @@ enum EmailStatus {
 }
 
 
+enum QuotationItemType {
+  BASE
+  FEATURE
+  CUSTOM
+  SERVICE
+}
+
 
   //client
   model Client {
@@ -530,15 +537,33 @@ enum EmailStatus {
 
     exchangeRateDate DateTime?
 
+    taxPercentage Decimal? @db.Decimal(5, 2)
+
     projectRequest ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
 
     items QuotationItem[]
 
     createdAt   DateTime     @default(now())
     updatedAt   DateTime     @updatedAt
+    sentAt DateTime?
+    viewedAt DateTime?
+    acceptedAt DateTime?
     paymentPlan PaymentPlan?
     project     Project?
+
+    acceptedName  String?   // name the client typed when accepting
+
+    termsVersion  String?   // which version of the terms they agreed to
+
+    declinedAt    DateTime?
+
+    declineReason String?
+
+    accessToken String @unique @default(cuid())
+    
+    source QuotationSource @default(CUSTOM)
   }
+
 
   //QuotationItem
 
@@ -556,6 +581,10 @@ enum EmailStatus {
     unitPrice Decimal @db.Decimal(12, 2)      // UPDATED: add precision
     total     Decimal @db.Decimal(12, 2)      // UPDATED
     featureId String?  
+    itemType       QuotationItemType @default(CUSTOM)
+    recurringLabel String?                              // display text only, e.g. "per year"
+    sortOrder      Int               @default(0)
+    @@index([quotationId])
 
     quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
   }

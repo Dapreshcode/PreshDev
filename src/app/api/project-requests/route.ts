@@ -1,7 +1,8 @@
 import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
-import { sendNewRequestAlert } from "@/lib/norifications";
+import { sendNewRequestAlert, sendClientConfirmation } from "@/lib/norifications";
+
 
 const OWNER_TYPES = ["INDIVIDUAL", "BUSINESS", "ORGANIZATION"] as const;
 const CURRENCIES = ["NGN", "USD", "EUR", "GBP", "CAD", "AUD"] as const;
@@ -255,8 +256,12 @@ export async function POST(request: Request) {
     });
 
    
-    after(() => sendNewRequestAlert(result.projectRequest.id));
-
+   after(async () => {
+  await Promise.allSettled([
+    sendNewRequestAlert(result.projectRequest.id),
+    sendClientConfirmation(result.projectRequest.id),
+  ]);
+});
     return NextResponse.json(
       {
         success: true,

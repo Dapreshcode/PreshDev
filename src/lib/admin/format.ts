@@ -38,3 +38,7 @@ export function safeExternalUrl(url: string | null | undefined) {
     return null;
   }
 }
+
+export function formatDate(date: Date) {
+  return new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(date);
+}

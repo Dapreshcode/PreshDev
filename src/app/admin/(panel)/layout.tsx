@@ -11,6 +11,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
        <nav className="flex items-center gap-6">
       <Link href="/admin" className="font-semibold text-text-primary">Presh Dev Admin</Link>
       <Link href="/admin/requests" className="text-sm text-text-muted hover:text-accent">Requests</Link>
+      <Link href="/admin/pricing" className="text-sm text-text-muted hover:text-accent">Pricing</Link>
    </nav>
         <div className="flex items-center gap-4">
           <span className="text-sm text-text-muted">{admin.email}</span>
