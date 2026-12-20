@@ -107,7 +107,10 @@ export default async function QuotationPage({ params }: { params: Promise<{ id: 
   const closed = ["REJECTED", "CONVERTED"].includes(r.status);
 
   const base = process.env.BETTER_AUTH_URL ?? "";
-  const link = q && (q.status === "SENT" || q.status === "VIEWED") ? `${base}/q/${q.accessToken}` : null;
+  const link =
+  q && q.accessToken && (q.status === "SENT" || q.status === "VIEWED")
+    ? `${base}/q/${q.accessToken}`
+    : null;
   const note =
   q?.status === "ACCEPTED" && q.acceptedAt
     ? `Accepted by ${q.acceptedName} on ${formatDateTime(q.acceptedAt)}`

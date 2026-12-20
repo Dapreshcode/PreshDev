@@ -235,7 +235,7 @@ export async function reopenQuotation(requestId: string) {
       where: { id: q.id },
       data: {
         status: "DRAFT",
-        accessToken: newToken(), // the old link stops working
+        accessToken: null, // the old link stops working
         sentAt: null,
         viewedAt: null,
         declinedAt: null,

@@ -559,8 +559,8 @@ enum QuotationItemType {
 
     declineReason String?
 
-    accessToken String @unique @default(cuid())
-    
+    accessToken String? @unique
+
     source QuotationSource @default(CUSTOM)
   }
 
