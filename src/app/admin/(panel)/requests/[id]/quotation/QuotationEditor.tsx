@@ -23,7 +23,6 @@ export type EditorInitial = {
   items: Omit<EditorItem, "key">[];
   discount: string;
   taxPercent: string;
-  planType: PlanType;
   validUntil: string;
   estimatedDuration: string;
   notes: string;
@@ -59,7 +58,6 @@ export default function QuotationEditor({
   );
   const [discount, setDiscount] = useState(initial.discount);
   const [taxPercent, setTaxPercent] = useState(initial.taxPercent);
-  const [planType, setPlanType] = useState<PlanType>(initial.planType);
   const [validUntil, setValidUntil] = useState(initial.validUntil);
   const [duration, setDuration] = useState(initial.estimatedDuration);
   const [notes, setNotes] = useState(initial.notes);
@@ -105,7 +103,6 @@ const buildPayload = () => ({
   })),
   discount: num(discount),
   taxPercent: num(taxPercent),
-  planType,
   validUntil,
   estimatedDuration: duration.trim() ? Math.floor(num(duration)) : null,
   notes,
@@ -256,27 +253,24 @@ const saveAndSend = () => {
       </section>
 
       {/* Payment plan */}
-      <section className="rounded-2xl border border-border bg-surface p-6">
-        <h2 className="mb-4 text-lg font-semibold text-text-primary">Payment plan</h2>
-        <div className="space-y-3">
-          {(Object.keys(PLAN_SPLITS) as PlanType[]).map((plan) => {
-            const schedule = splitPlan(totals.total, plan);
-            const label =
-              plan === "FULL"
-                ? "Full payment"
-                : `${PLAN_SPLITS[plan].length === 2 ? "Two" : "Three"} installments (${PLAN_SPLITS[plan].join("/")})`;
-            return (
-              <label key={plan} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${planType === plan ? "border-accent bg-accent/10" : "border-border"}`}>
-                <input type="radio" name="plan" checked={planType === plan} onChange={() => setPlanType(plan)} className="mt-1" />
-                <div>
-                  <p className="text-sm font-medium text-text-primary">{label}</p>
-                  <p className="text-xs text-text-muted">{schedule.map((s) => money(s.amount)).join("  +  ")}</p>
-                </div>
-              </label>
-            );
-          })}
-        </div>
-      </section>
+<section className="rounded-2xl border border-border bg-surface p-6">
+  <h2 className="mb-1 text-lg font-semibold text-text-primary">Payment options shown to the client</h2>
+  <p className="mb-4 text-sm text-text-muted">
+    You don't choose a plan. The client picks one after accepting.
+  </p>
+  <div className="space-y-2">
+    {(Object.keys(PLAN_SPLITS) as PlanType[]).map((plan) => (
+      <div key={plan} className="flex flex-wrap justify-between gap-2 text-sm">
+        <span className="text-text-muted">
+          {plan === "FULL" ? "Full payment" : `${PLAN_SPLITS[plan].length === 2 ? "Two" : "Three"} installments (${PLAN_SPLITS[plan].join("/")})`}
+        </span>
+        <span className="text-text-primary">
+          {splitPlan(totals.total, plan).map((s) => money(s.amount)).join("  +  ")}
+        </span>
+      </div>
+    ))}
+  </div>
+</section>
 
       {/* Terms */}
       <section className="rounded-2xl border border-border bg-surface p-6">

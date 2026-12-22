@@ -42,3 +42,11 @@ export function safeExternalUrl(url: string | null | undefined) {
 export function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(date);
 }
+
+export function whatsappLink(phone: string | null | undefined, message: string) {
+  if (!phone) return null;
+  let digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("0")) digits = "234" + digits.slice(1); // local Nigerian format
+  if (digits.length < 8) return null;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}

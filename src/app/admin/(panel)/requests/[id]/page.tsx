@@ -34,6 +34,8 @@ const LOGO: Record<string, string> = {
   NO_LOGO: "No logo needed",
 };
 
+
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-border bg-surface p-6">
@@ -116,6 +118,13 @@ export default async function RequestDetailPage({
 
   const goals = [...r.projectGoals.filter((g) => g !== "Other")];
   if (r.projectGoals.includes("Other") && r.otherProjectGoal) goals.push(r.otherProjectGoal);
+
+//payments related to this request
+  const payments = await prisma.payment.findMany({
+  where: { paymentInstallment: { paymentPlan: { quotation: { projectRequestId: r.id } } } },
+  orderBy: { createdAt: "asc" },
+  select: { id: true, status: true, amount: true, currency: true, receiptNumber: true, paymentReference: true },
+});
 
   return (
     <div className="space-y-6">
@@ -326,6 +335,23 @@ export default async function RequestDetailPage({
           </ul>
         )}
       </Section>
+
+
+          {payments.length > 0 && (
+      <Section title="Payments">
+        <ul className="space-y-2">
+          {payments.map((pay) => (
+            <li key={pay.id} className="flex items-center justify-between gap-4 text-sm">
+              <Link href={`/admin/payments/${pay.id}`} className="text-accent hover:underline">
+                {pay.receiptNumber ?? pay.paymentReference}
+              </Link>
+              <span className="text-text-muted">{pay.status.replaceAll("_", " ").toLowerCase()}</span>
+              <span className="text-text-primary">{formatMoney(pay.amount, pay.currency)}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDate, formatMoney } from "@/lib/admin/format";
 import ViewTracker from "./ViewTracker";
 import DecisionPanel from "./DecisionPanel";
+import { splitPlan, PLAN_SPLITS, type PlanType } from "@/lib/quotation/quotation-calc";
 
 export const metadata: Metadata = {
   title: "Your quotation | Presh Dev",
@@ -22,7 +23,6 @@ export default async function PublicQuotationPage({
     where: { accessToken: token },
     include: {
       items: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
-      paymentPlan: { include: { installments: { orderBy: { installmentNumber: "asc" } } } },
       projectRequest: { select: { projectName: true, client: { select: { name: true } } } },
     },
   });
@@ -112,25 +112,27 @@ export default async function PublicQuotationPage({
         </dl>
       </section>
 
-      {q.paymentPlan && (
-        <section className="rounded-2xl border border-border bg-surface p-6">
-          <h2 className="mb-3 text-lg font-semibold text-text-primary">Payment plan</h2>
-          <ul className="space-y-2 text-sm">
-            {q.paymentPlan.installments.map((i) => (
-              <li key={i.id} className="flex justify-between text-text-muted">
-                <span>
-                  {q.paymentPlan!.installments.length === 1
-                    ? "Full payment"
-                    : `Payment ${i.installmentNumber} of ${q.paymentPlan!.installments.length}`}{" "}
-                  ({Number(i.percentage.toString())}%)
-                </span>
-                <span className="text-text-primary">{m(i.amount)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-text-muted">Payment details are shared after you accept.</p>
-        </section>
-      )}
+<section className="rounded-2xl border border-border bg-surface p-6">
+  <h2 className="mb-3 text-lg font-semibold text-text-primary">Payment options</h2>
+  <ul className="space-y-3 text-sm">
+    {(Object.keys(PLAN_SPLITS) as PlanType[]).map((plan) => {
+      const schedule = splitPlan(Math.round(Number(q.total.toString()) * 100), plan);
+      return (
+        <li key={plan} className="flex flex-wrap justify-between gap-2">
+          <span className="text-text-muted">
+            {plan === "FULL"
+              ? "Full payment"
+              : `${PLAN_SPLITS[plan].length === 2 ? "Two" : "Three"} installments (${PLAN_SPLITS[plan].join("/")})`}
+          </span>
+          <span className="text-text-primary">
+            {schedule.map((s) => formatMoney(s.amount / 100, q.displayCurrency)).join("  +  ")}
+          </span>
+        </li>
+      );
+    })}
+  </ul>
+  <p className="mt-3 text-xs text-text-muted">You choose how to pay after you accept.</p>
+</section>
 
       {(q.estimatedDuration || q.notes) && (
         <section className="space-y-3 rounded-2xl border border-border bg-surface p-6">

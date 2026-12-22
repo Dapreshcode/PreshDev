@@ -7,10 +7,12 @@ import StatusBadge from "@/component/admin/StatusBadge";
 export default async function AdminHome() {
   await requireAdmin();
 
-  const [newCount, reviewCount, quoteCount, latest] = await Promise.all([
+  // The names on the left must be in the same order as the queries on the right
+  const [newCount, reviewCount, quoteCount, toVerify, latest] = await Promise.all([
     prisma.projectRequest.count({ where: { status: "SUBMITTED" } }),
     prisma.projectRequest.count({ where: { status: "UNDER_REVIEW" } }),
     prisma.projectRequest.count({ where: { status: "QUOTE_PENDING" } }),
+    prisma.payment.count({ where: { status: "AWAITING_VERIFICATION" } }),
     prisma.projectRequest.findMany({
       where: { status: { not: "DRAFT" } },
       orderBy: { createdAt: "desc" },
@@ -29,13 +31,14 @@ export default async function AdminHome() {
     { label: "New requests", count: newCount, href: "/admin/requests?status=SUBMITTED" },
     { label: "Under review", count: reviewCount, href: "/admin/requests?status=UNDER_REVIEW" },
     { label: "Quote pending", count: quoteCount, href: "/admin/requests?status=QUOTE_PENDING" },
+    { label: "Payments to verify", count: toVerify, href: "/admin/payments" },
   ];
 
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-semibold text-text-primary">Dashboard</h1>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
           <Link
             key={c.label}
@@ -57,7 +60,10 @@ export default async function AdminHome() {
             {latest.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-4 py-3">
                 <div className="min-w-0">
-                  <Link href={`/admin/requests/${r.id}`} className="truncate font-medium text-text-primary hover:text-accent">
+                  <Link
+                    href={`/admin/requests/${r.id}`}
+                    className="truncate font-medium text-text-primary hover:text-accent"
+                  >
                     {r.projectName}
                   </Link>
                   <p className="text-xs text-text-muted">

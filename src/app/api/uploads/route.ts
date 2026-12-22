@@ -1,17 +1,15 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 
-const ALLOWED = [
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "application/pdf",
+const PROJECT_TYPES = [
+  "image/png", "image/jpeg", "image/webp", "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
+const PROOF_TYPES = ["image/png", "image/jpeg", "image/webp", "application/pdf"];
 
 export async function POST(request: Request) {
-  // TEMPORARY: remove after debugging
+  
  
 
   let body: HandleUploadBody;
@@ -25,17 +23,19 @@ export async function POST(request: Request) {
     const json = await handleUpload({
       body,
       request,
-      onBeforeGenerateToken: async (pathname) => {
-        const segments = pathname.split("/");
-        if (!pathname.startsWith("project-requests/") || segments.includes("..")) {
-          throw new Error(`Invalid upload path: ${pathname}`);
-        }
-        return {
-          allowedContentTypes: ALLOWED,
-          maximumSizeInBytes: 10 * 1024 * 1024,
-          addRandomSuffix: true,
-        };
-      },
+     onBeforeGenerateToken: async (pathname) => {
+  const segments = pathname.split("/");
+  const isProject = pathname.startsWith("project-requests/");
+  const isProof = pathname.startsWith("payment-proofs/");
+  if ((!isProject && !isProof) || segments.includes("..")) {
+    throw new Error("Invalid upload path.");
+  }
+  return {
+    allowedContentTypes: isProof ? PROOF_TYPES : PROJECT_TYPES,
+    maximumSizeInBytes: 10 * 1024 * 1024,
+    addRandomSuffix: true,
+  };
+},
       onUploadCompleted: async () => {},
     });
 

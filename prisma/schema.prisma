@@ -667,6 +667,12 @@ enum QuotationItemType {
 
     proofs PaymentProof[]                         // ADD
 
+    paymentAccountId String?
+    
+    paymentAccount   PaymentAccount? @relation(fields: [paymentAccountId], references: [id], onDelete: SetNull)
+
+    @@index([paymentAccountId])
+
     paymentInstallment PaymentInstallment @relation(fields: [paymentInstallmentId], references: [id], onDelete: Cascade)
 
     createdAt DateTime @default(now())
@@ -1122,6 +1128,10 @@ enum QuotationItemType {
     accountNumber String
     instructions  String?
     isActive      Boolean  @default(true)
+    countries    String[]  @default([]) // ISO codes this account is offered to, e.g. ["GB","DE"]. Empty = general account
+    extraDetails String?                // extra lines such as "SWIFT/BIC: ABCDEFGH" or "IBAN: ..."
+    sortOrder    Int       @default(0)
+    payments     Payment[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/admin-auth";
-import { calculateTotals, splitPlan } from "@/lib/quotation/quotation-calc";
+import { calculateTotals } from "@/lib/quotation/quotation-calc";
 import { randomBytes } from "crypto";
 import { sendQuotationEmail } from "@/lib/norifications";
 
@@ -25,7 +25,6 @@ const payloadSchema = z.object({
   items: z.array(itemSchema).min(1, "Add at least one item.").max(40),
   discount: z.number().min(0).max(1_000_000_000),
   taxPercent: z.number().min(0).max(100),
-  planType: z.enum(["FULL", "TWO_INSTALLMENTS", "THREE_INSTALLMENTS"]),
   validUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid-until date."),
   estimatedDuration: z.number().int().min(1).max(730).nullable(),
   notes: z.string().trim().max(3000).optional().default(""),
@@ -78,7 +77,7 @@ export async function saveQuotation(requestId: string, input: unknown) {
     return { ok: false as const, error: "This quotation has been sent and can no longer be edited." };
   }
 
-  const splits = splitPlan(totals.total, p.planType);
+ 
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -88,7 +87,6 @@ export async function saveQuotation(requestId: string, input: unknown) {
         tax: totals.tax > 0 ? money(totals.tax) : null,
         taxPercentage: p.taxPercent > 0 ? p.taxPercent.toFixed(2) : null,
         total: money(totals.total),
-        depositRequired: money(splits[0].amount),
         estimatedDuration: p.estimatedDuration,
         notes: p.notes || null,
         validUntil,
@@ -132,20 +130,6 @@ export async function saveQuotation(requestId: string, input: unknown) {
           featureId: item.featureId ?? null,
           sortOrder: index,
         })),
-      });
-
-      await tx.paymentPlan.create({
-        data: {
-          quotationId,
-          type: p.planType,
-          installments: {
-            create: splits.map((s) => ({
-              installmentNumber: s.installmentNumber,
-              percentage: s.percentage.toFixed(2),
-              amount: money(s.amount),
-            })),
-          },
-        },
       });
 
       if (["SUBMITTED", "UNDER_REVIEW"].includes(request.status)) {

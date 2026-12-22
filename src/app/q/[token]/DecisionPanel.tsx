@@ -20,7 +20,7 @@ export default function DecisionPanel({ token }: { token: string }) {
     setError(null);
     startTransition(async () => {
       const result = await acceptQuotation(token, { name, agreed });
-      if (result.ok) router.refresh();
+      if (result.ok) router.push(`/pay/${token}`);
       else setError(result.error);
     });
   };
